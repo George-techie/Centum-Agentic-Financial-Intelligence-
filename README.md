@@ -199,12 +199,8 @@ Centum Investments is East Africa's leading investment company listed on the Nai
 ## 👥 Contributors
 
 - **George-techie**
-- **rh0se**
-- **bixzare**
-- **WanjaWhoopie**
 
----
+
 
 ## 📄 License
 
-MIT License — free to use for research and educational purposes.

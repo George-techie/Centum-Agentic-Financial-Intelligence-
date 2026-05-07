@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Centum Intelligence Agent</title>
+<style>
+
+
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#003366;--navy2:#00285A;--navy3:#001F4A;--navy-light:#0A4080;
+  --sky:#5B9BD5;--sky-pale:#D6E8F7;--white:#FFFFFF;--off-white:#F7F9FC;
+  --text:#1A1A2E;--text2:#4A5568;--text3:#8A95A3;
+  --gold:#B8962E;--green:#2D7A5F;--red:#C0392B;
+  --border:#DDE3EA;--border2:#C5D0DC;--azure:#E8F2FB;--sand:#F5F0E8;
+}
+body{font-family:system-ui,sans-serif;font-size:13px;color:var(--text);background:var(--off-white);height:100vh;overflow:hidden;}
+#app{display:flex;height:100vh;background:var(--white);border:1px solid var(--border2);}
+
+/* SIDEBAR */
+#sidebar{width:230px;min-width:230px;background:var(--navy3);display:flex;flex-direction:column;}
+.logo-bar{padding:18px 18px 14px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.logo-inner{display:flex;align-items:center;gap:10px;}
+.brand-name{font-family:Georgia,serif;font-size:22px;font-weight:600;color:var(--white);letter-spacing:0.02em;line-height:1;}
+.brand-tagline{font-size:9px;color:rgba(255,255,255,0.45);letter-spacing:0.15em;text-transform:uppercase;margin-top:3px;font-family:Consolas,monospace;}
+.agent-badge{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.55);font-family:Consolas,monospace;}
+.live-dot{width:5px;height:5px;border-radius:50%;background:#4CAF8A;animation:blink 2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.nav-group{padding:12px 10px 6px;}
+.nav-group-label{font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.3);padding:4px 8px 6px;font-family:Consolas,monospace;}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;cursor:pointer;color:rgba(255,255,255,0.55);font-size:12px;transition:all 0.15s;margin-bottom:1px;}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.85);}
+.nav-item.active{background:rgba(91,155,213,0.2);color:var(--sky-pale);border-left:2px solid var(--sky);}
+.nav-sep{height:1px;background:rgba(255,255,255,0.06);margin:8px 10px;}
+
+.portfolio-strip{padding:10px 10px 12px;border-top:1px solid rgba(255,255,255,0.06);margin-top:auto;}
+.ps-label{font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:8px;font-family:Consolas,monospace;}
+.asset-cards{display:flex;flex-direction:column;gap:5px;}
+.asset-card{border-radius:6px;overflow:hidden;position:relative;height:44px;cursor:pointer;transition:opacity 0.15s;}
+.asset-card:hover{opacity:0.85;}
+.ac-bg{width:100%;height:100%;background-size:cover;background-position:center;position:absolute;top:0;left:0;filter:brightness(0.45);}
+.ac-label{position:absolute;bottom:0;left:0;right:0;padding:4px 8px;background:linear-gradient(transparent,rgba(0,20,50,0.85));font-size:10px;color:rgba(255,255,255,0.9);font-weight:500;}
+.ac-tag{position:absolute;top:5px;right:5px;font-size:8px;padding:1px 5px;border-radius:3px;background:rgba(91,155,213,0.7);color:white;font-family:Consolas,monospace;}
+
+.ticker-strip{padding:8px 14px;background:var(--navy3);}
+.tick-label{font-size:8px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:0.1em;font-family:Consolas,monospace;margin-bottom:5px;}
+.tick-row{display:flex;justify-content:space-between;margin-bottom:3px;}
+.tick-sym{font-size:10px;color:rgba(255,255,255,0.5);font-family:Consolas,monospace;}
+.tick-val{font-size:10px;font-family:Consolas,monospace;}
+.tick-val.u{color:#4CAF8A;} .tick-val.d{color:#E05A4A;}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.header{height:54px;min-height:54px;border-bottom:1px solid var(--border);background:var(--white);display:flex;align-items:center;padding:0 20px;gap:16px;}
+.header-title{flex:1;font-size:14px;font-weight:500;color:var(--text);}
+.header-status{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3);}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);}
+.tool-chips{display:flex;gap:6px;}
+.chip{font-size:10px;padding:3px 8px;border-radius:4px;border:1px solid var(--border);color:var(--text2);font-family:Consolas,monospace;}
+.chip.rag{background:rgba(0,51,102,0.06);border-color:rgba(0,51,102,0.2);color:var(--navy);}
+.chip.sql{background:rgba(184,150,46,0.07);border-color:rgba(184,150,46,0.25);color:var(--gold);}
+.chip.web{background:rgba(45,122,95,0.07);border-color:rgba(45,122,95,0.25);color:var(--green);}
+
+.asset-banner{background:var(--navy);padding:7px 20px;display:flex;gap:8px;align-items:center;flex-shrink:0;}
+.ab-label{font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-right:4px;font-family:Consolas,monospace;white-space:nowrap;}
+.ab-item{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:4px;padding:3px 10px;cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+.ab-item:hover{background:rgba(91,155,213,0.2);}
+.ab-dot{width:5px;height:5px;border-radius:50%;}
+.ab-name{font-size:10px;color:rgba(255,255,255,0.75);font-weight:500;}
+
+#content{flex:1;display:flex;overflow:hidden;}
+#chat-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;}
+.msgs::-webkit-scrollbar{width:3px;}
+.msgs::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+.msg{display:flex;gap:10px;max-width:88%;}
+.msg.user{align-self:flex-end;flex-direction:row-reverse;}
+.avatar{width:30px;height:30px;border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;}
+.avatar.ag{background:var(--navy);color:var(--sky-pale);}
+.avatar.us{background:var(--sand);color:var(--navy);}
+.bubble{padding:11px 14px;border-radius:10px;font-size:12.5px;line-height:1.7;}
+.bubble.ag{background:var(--off-white);border:1px solid var(--border);color:var(--text);border-top-left-radius:3px;}
+.bubble.us{background:var(--navy);color:rgba(255,255,255,0.92);border-top-right-radius:3px;}
+.src-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;}
+.src{font-size:9.5px;padding:2px 7px;border-radius:3px;font-family:Consolas,monospace;}
+.src.rag{background:var(--azure);border:1px solid rgba(91,155,213,0.3);color:var(--navy);}
+.src.sql{background:rgba(184,150,46,0.08);border:1px solid rgba(184,150,46,0.2);color:var(--gold);}
+.src.web{background:rgba(45,122,95,0.08);border:1px solid rgba(45,122,95,0.2);color:var(--green);}
+.tool-badge{display:inline-flex;align-items:center;gap:4px;font-size:9px;padding:2px 7px;border-radius:3px;font-family:Consolas,monospace;margin-bottom:6px;}
+.tool-badge.rag{background:rgba(0,51,102,0.07);color:var(--navy);}
+.tool-badge.sql{background:rgba(184,150,46,0.08);color:var(--gold);}
+.tool-badge.web{background:rgba(45,122,95,0.08);color:var(--green);}
+.tool-badge.none{background:var(--azure);color:var(--text3);}
+
+.think-row{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--off-white);border:1px solid var(--border);border-radius:10px;border-top-left-radius:3px;font-size:11px;color:var(--text3);font-family:Consolas,monospace;}
+.dots span{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--sky);margin:0 1.5px;animation:bounce 1.2s ease-in-out infinite;}
+.dots span:nth-child(2){animation-delay:.2s;} .dots span:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+
+.input-zone{padding:12px 16px;border-top:1px solid var(--border);background:var(--white);}
+.qqs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.qq{font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--border2);color:var(--text2);cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+.qq:hover{border-color:var(--navy);color:var(--navy);background:var(--azure);}
+.input-row{display:flex;gap:8px;align-items:flex-end;}
+textarea{flex:1;border:1px solid var(--border2);border-radius:8px;padding:9px 13px;font-family:system-ui,sans-serif;font-size:12.5px;color:var(--text);resize:none;outline:none;min-height:38px;max-height:80px;line-height:1.5;background:var(--off-white);transition:border-color 0.15s;}
+textarea:focus{border-color:var(--navy);background:var(--white);}
+textarea::placeholder{color:var(--text3);}
+.send{width:36px;height:36px;border-radius:7px;background:var(--navy);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.15s;flex-shrink:0;}
+.send:hover{background:var(--navy-light);}
+.send svg{fill:white;width:13px;height:13px;}
+
+/* RAIL */
+#rail{width:192px;min-width:192px;border-left:1px solid var(--border);background:var(--off-white);display:flex;flex-direction:column;overflow-y:auto;}
+#rail::-webkit-scrollbar{width:2px;}
+.rail-sec{padding:12px 14px;border-bottom:1px solid var(--border);}
+.rail-label{font-size:9px;letter-spacing:0.13em;text-transform:uppercase;color:var(--text3);font-family:Consolas,monospace;margin-bottom:8px;}
+.metric-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.metric{background:var(--white);border:1px solid var(--border);border-radius:7px;padding:8px 10px;}
+.metric-n{font-size:15px;font-weight:600;color:var(--navy);font-family:Georgia,serif;}
+.metric-n.up{color:var(--green);}
+.metric-l{font-size:9px;color:var(--text3);margin-top:1px;}
+.pi{margin-bottom:8px;}
+.pi-head{display:flex;justify-content:space-between;margin-bottom:3px;}
+.pi-name{font-size:11px;color:var(--text);font-weight:500;}
+.pi-pct{font-size:10px;color:var(--text3);font-family:Consolas,monospace;}
+.pi-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.pi-fill{height:100%;border-radius:2px;}
+.tool-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.tn{font-size:11px;color:var(--text2);}
+.tb{font-size:9px;padding:2px 6px;border-radius:3px;font-family:Consolas,monospace;}
+.tb.on{background:rgba(45,122,95,0.1);color:var(--green);}
+.mem-chip{display:flex;gap:6px;align-items:flex-start;padding:5px 7px;background:var(--white);border:1px solid var(--border);border-radius:5px;margin-bottom:4px;}
+.mc-d{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+.mc-t{font-size:10px;color:var(--text2);line-height:1.35;}
+.error-msg{color:var(--red);font-size:11px;padding:4px 0;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="sidebar">
+    <div class="logo-bar">
+      <div class="logo-inner">
+        <svg width="32" height="32" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="14" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+          <path d="M8 16 L16 6 L24 16 L16 26 Z" fill="none" stroke="#5B9BD5" stroke-width="1.2"/>
+          <path d="M11 16 L16 9.5 L21 16 L16 22.5 Z" fill="rgba(91,155,213,0.15)" stroke="#5B9BD5" stroke-width="0.6"/>
+          <circle cx="16" cy="16" r="2.2" fill="#5B9BD5"/>
+        </svg>
+        <div>
+          <div class="brand-name">Centum</div>
+          <div class="brand-tagline">Intelligence Agent</div>
+        </div>
+      </div>
+      <div class="agent-badge"><span class="live-dot"></span> Agent online · Groq</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">Workspace</div>
+      <div class="nav-item active">&#9679; Research Chat</div>
+      <div class="nav-item" onclick="sendQ('Show me Centum revenue trends FY2022 to FY2025')">&#9675; Financial Data</div>
+      <div class="nav-item" onclick="sendQ('Give me an overview of Centum portfolio companies')">&#9675; Portfolio</div>
+    </div>
+    <div class="nav-sep"></div>
+    <div class="nav-group">
+      <div class="nav-group-label">Quick Research</div>
+      <div class="nav-item" onclick="sendQ('Summarise the Centum FY2025 annual report key highlights')">&#9675; FY2025 Report</div>
+      <div class="nav-item" onclick="sendQ('What were the key outcomes of the 2025 Centum AGM?')">&#9675; AGM 2025</div>
+      <div class="nav-item" onclick="sendQ('What is Centums current debt situation and outlook?')">&#9675; Debt Analysis</div>
+      <div class="nav-item" onclick="sendQ('Tell me about Centum 5.0 strategy goals and progress')">&#9675; Centum 5.0</div>
+    </div>
+    <div class="portfolio-strip">
+      <div class="ps-label">Live Portfolio Assets</div>
+      <div class="asset-cards">
+        <div class="asset-card" onclick="sendQ('What is the latest progress on Two Rivers TRIFIC SEZ development?')">
+          <div class="ac-bg" style="background:linear-gradient(135deg,#1a3a5c,#2d6a9f);"></div>
+          <div class="ac-label">Two Rivers · TRIFIC SEZ</div>
+          <div class="ac-tag">Nairobi</div>
+        </div>
+        <div class="asset-card" onclick="sendQ('Tell me about Vipingo Development progress and revenue')">
+          <div class="ac-bg" style="background:linear-gradient(135deg,#1a4a3a,#2d8a6a);"></div>
+          <div class="ac-label">Vipingo Development</div>
+          <div class="ac-tag">Kilifi Coast</div>
+        </div>
+      </div>
+    </div>
+    <div class="ticker-strip">
+      <div class="tick-label">NSE · Simulated</div>
+      <div class="tick-row"><span class="tick-sym">CTUM</span><span class="tick-val u" id="t1">KES 14.20 ↑</span></div>
+      <div class="tick-row"><span class="tick-sym">NSE·20</span><span class="tick-val u" id="t2">1,724.3 ↑</span></div>
+      <div class="tick-row"><span class="tick-sym">KES/USD</span><span class="tick-val d" id="t3">128.4 ↓</span></div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div class="header">
+      <div class="header-title">Research Terminal · Centum Intelligence</div>
+      <div class="header-status"><span class="status-dot"></span> Groq llama-3.3-70b · Local ChromaDB</div>
+      <div class="tool-chips">
+        <span class="chip rag">RAG</span>
+        <span class="chip sql">SQL</span>
+        <span class="chip web">Web</span>
+      </div>
+    </div>
+
+    <div class="asset-banner">
+      <span class="ab-label">Portfolio</span>
+      <div class="ab-item" onclick="sendQ('Centum real estate portfolio overview and performance')">
+        <div class="ab-dot" style="background:#5B9BD5"></div><div class="ab-name">Real Estate</div>
+      </div>
+      <div class="ab-item" onclick="sendQ('Centum private equity holdings CCAP performance')">
+        <div class="ab-dot" style="background:#B8962E"></div><div class="ab-name">Private Equity</div>
+      </div>
+      <div class="ab-item" onclick="sendQ('Nabo Capital marketable securities performance')">
+        <div class="ab-dot" style="background:#2D7A5F"></div><div class="ab-name">Nabo Capital</div>
+      </div>
+      <div class="ab-item" onclick="sendQ('Akiira geothermal project update and status')">
+        <div class="ab-dot" style="background:#6B9E4A"></div><div class="ab-name">Akiira Energy</div>
+      </div>
+      <div class="ab-item" onclick="sendQ('Longhorn Publishers financial performance and strategy')">
+        <div class="ab-dot" style="background:#8B6BD4"></div><div class="ab-name">Longhorn</div>
+      </div>
+    </div>
+
+    <div id="content">
+      <div id="chat-panel">
+        <div class="msgs" id="msgs">
+          <div class="msg">
+            <div class="avatar ag">CI</div>
+            <div>
+              <div class="bubble ag">
+                Good day. I am the <strong>Centum Intelligence Agent</strong> — powered by <strong>Groq llama-3.3-70b</strong>, with your indexed annual reports (FY2022–FY2025), AGM minutes, and structured financial database.<br><br>
+                I use three tools: <strong>RAG</strong> for qualitative document search, <strong>SQL</strong> for financial figures, and <strong>Web search</strong> for live market data. Ask me anything about Centum's strategy, financials, subsidiaries, or the East African investment landscape.
+              </div>
+              <div class="src-row">
+                <span class="src rag">10 PDFs indexed · ChromaDB</span>
+                <span class="src sql">Centum.xlsx · SQLite</span>
+                <span class="src web">Tavily · live</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-zone">
+          <div class="qqs">
+            <div class="qq" onclick="sendQ('Has Centum reduced its debt from FY2022 to FY2025?')">Debt reduction FY22–25</div>
+            <div class="qq" onclick="sendQ('What is the Centum 5.0 strategy?')">Centum 5.0</div>
+            <div class="qq" onclick="sendQ('Tell me about Vipingo Development progress')">Vipingo SEZ</div>
+            <div class="qq" onclick="sendQ('What is Centums NAV per share trend?')">NAV trend</div>
+            <div class="qq" onclick="sendQ('What are the latest Centum news and share price?')">Latest news</div>
+            <div class="qq" onclick="sendQ('Should Centum invest in a new project given current financials?')">New project analysis</div>
+          </div>
+          <div class="input-row">
+            <textarea id="inp" placeholder="Ask about strategy, financials, subsidiaries, Centum 5.0..." rows="1" onkeydown="onKey(event)"></textarea>
+            <button class="send" onclick="send()">
+              <svg viewBox="0 0 16 16"><path d="M1 8L15 1L9 15L7 9L1 8Z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="rail">
+        <div class="rail-sec">
+          <div class="rail-label">FY2025 Highlights</div>
+          <div class="metric-pair">
+            <div class="metric"><div class="metric-n up">8.5%</div><div class="metric-l">NAV growth</div></div>
+            <div class="metric"><div class="metric-n up">17.4%</div><div class="metric-l">Revenue ↑</div></div>
+            <div class="metric"><div class="metric-n">KSh 547M</div><div class="metric-l">PAT</div></div>
+            <div class="metric"><div class="metric-n up">32%</div><div class="metric-l">Finance cost ↓</div></div>
+          </div>
+        </div>
+        <div class="rail-sec">
+          <div class="rail-label">Portfolio Segments</div>
+          <div class="pi">
+            <div class="pi-head"><span class="pi-name">Real Estate</span><span class="pi-pct">45%</span></div>
+            <div class="pi-bar"><div class="pi-fill" style="width:45%;background:#5B9BD5"></div></div>
+          </div>
+          <div class="pi">
+            <div class="pi-head"><span class="pi-name">Private Equity</span><span class="pi-pct">35%</span></div>
+            <div class="pi-bar"><div class="pi-fill" style="width:35%;background:#B8962E"></div></div>
+          </div>
+          <div class="pi">
+            <div class="pi-head"><span class="pi-name">Mkt. Securities</span><span class="pi-pct">20%</span></div>
+            <div class="pi-bar"><div class="pi-fill" style="width:20%;background:#2D7A5F"></div></div>
+          </div>
+        </div>
+        <div class="rail-sec">
+          <div class="rail-label">Agent Tools</div>
+          <div class="tool-row"><span class="tn">Groq LLM</span><span class="tb on">active</span></div>
+          <div class="tool-row"><span class="tn">ChromaDB RAG</span><span class="tb on">active</span></div>
+          <div class="tool-row"><span class="tn">SQLite SQL</span><span class="tb on">active</span></div>
+          <div class="tool-row"><span class="tn">Tavily Web</span><span class="tb on">active</span></div>
+          <div class="tool-row"><span class="tn">Memory DB</span><span class="tb on">active</span></div>
+        </div>
+        <div class="rail-sec">
+          <div class="rail-label">Session Memory</div>
+          <div id="memory-zone">
+            <div class="mem-chip"><div class="mc-d" style="background:#003366"></div><div class="mc-t">Session started</div></div>
+          </div>
+        </div>
+        <div class="rail-sec">
+          <div class="rail-label">Geography</div>
+          <div class="mem-chip"><div class="mc-d" style="background:#4CAF8A"></div><div class="mc-t">Kenya — primary</div></div>
+          <div class="mem-chip"><div class="mc-d" style="background:#5B9BD5"></div><div class="mc-t">Uganda — USE listed</div></div>
+          <div class="mem-chip"><div class="mc-d" style="background:#B8962E"></div><div class="mc-t">Tanzania · Rwanda</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+let SESSION_ID = null;
+const USER_ID  = 'ui_user';
+
+const THINK_STEPS = [
+  'Routing to Planner (Groq)...',
+  'Searching ChromaDB vectors...',
+  'Querying SQLite database...',
+  'Manager Agent synthesising...'
+];
+
+function onKey(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} }
+function sendQ(q){ document.getElementById('inp').value=q; send(); }
+
+async function send(){
+  const inp  = document.getElementById('inp');
+  const text = inp.value.trim();
+  if(!text) return;
+  inp.value  = '';
+
+  addMsg('user', text, null, null);
+  const thinkId = addThinking();
+  scroll();
+
+  try {
+    const body = { query: text, user_id: USER_ID, user_name: 'analyst' };
+    if(SESSION_ID) body.session_id = SESSION_ID;
+
+    let step = 0;
+    const iv = setInterval(()=>{
+      const el = document.getElementById('think-text-'+thinkId);
+      if(el) el.textContent = THINK_STEPS[step % THINK_STEPS.length];
+      step++;
+    }, 800);
+
+    const resp = await fetch(`${API}/query`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
+    clearInterval(iv);
+    removeThinking(thinkId);
+
+    if(!resp.ok){
+      const err = await resp.text();
+      addMsg('agent', `Error from API: ${err}`, null, 'none');
+      return;
+    }
+
+    const data = await resp.json();
+    SESSION_ID = data.session_id;
+
+    addMsg('agent', data.answer, data.sources, data.tool_used);
+    addMemory(text.substring(0,35)+'…');
+    scroll();
+
+  } catch(e){
+    removeThinking(thinkId);
+    addMsg('agent',
+      `Could not reach the agent API at <code>${API}</code>.<br><br>` +
+      `Make sure the server is running:<br><code>uvicorn src.ui.app:app --reload --port 8000</code>`,
+      null, 'none');
+    scroll();
+  }
+}
+
+let thinkCounter = 0;
+function addThinking(){
+  const id  = ++thinkCounter;
+  const msgs = document.getElementById('msgs');
+  const d    = document.createElement('div');
+  d.className = 'msg';
+  d.id = 'think-'+id;
+  d.innerHTML = `
+    <div class="avatar ag">CI</div>
+    <div class="think-row">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <span id="think-text-${id}" style="font-family:Consolas,monospace">Routing query...</span>
+    </div>`;
+  msgs.appendChild(d);
+  return id;
+}
+function removeThinking(id){
+  const el = document.getElementById('think-'+id);
+  if(el) el.remove();
+}
+
+function addMsg(role, text, sources, tool){
+  const msgs = document.getElementById('msgs');
+  const d    = document.createElement('div');
+  d.className = `msg${role==='user'?' user':''}`;
+
+  const avatar = role==='agent'
+    ? '<div class="avatar ag">CI</div>'
+    : '<div class="avatar us">G</div>';
+
+  let toolHtml = '';
+  if(tool && tool !== 'none' && role==='agent'){
+    const cls = tool.includes('rag')?'rag':tool.includes('sql')?'sql':tool.includes('web')?'web':'none';
+    toolHtml = `<div class="tool-badge ${cls}">&#9654; ${tool}</div>`;
+  }
+
+  let srcHtml = '';
+  if(sources && sources.length){
+    const tags = sources.map(s=>{
+      const cls = s.includes('.pdf')||s.includes('RAG')||s.includes('pdf')?'rag':
+                  s.includes('db')||s.includes('SQL')||s.includes('sqlite')?'sql':'web';
+      return `<span class="src ${cls}">${s}</span>`;
+    }).join('');
+    srcHtml = `<div class="src-row">${tags}</div>`;
+  }
+
+  // Convert markdown-style **bold** to <strong>
+  const formatted = text
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\n\n/g,'<br><br>')
+    .replace(/\n/g,'<br>')
+    .replace(/\* /g,'• ');
+
+  d.innerHTML = `${avatar}<div>${toolHtml}<div class="bubble ${role==='agent'?'ag':'us'}">${formatted}</div>${srcHtml}</div>`;
+  msgs.appendChild(d);
+}
+
+function addMemory(label){
+  const zone   = document.getElementById('memory-zone');
+  const colors = ['#003366','#5B9BD5','#B8962E','#2D7A5F'];
+  const c      = colors[Math.floor(Math.random()*colors.length)];
+  const chip   = document.createElement('div');
+  chip.className = 'mem-chip';
+  chip.innerHTML = `<div class="mc-d" style="background:${c}"></div><div class="mc-t">${label}</div>`;
+  zone.appendChild(chip);
+}
+
+function scroll(){
+  const m = document.getElementById('msgs');
+  setTimeout(()=> m.scrollTop = m.scrollHeight, 60);
+}
+
+// Ticker
+const tdata = [{id:'t1',v:14.20,up:true},{id:'t2',v:1724.3,up:true},{id:'t3',v:128.4,up:false}];
+setInterval(()=>{
+  tdata.forEach(t=>{
+    t.v = Math.max(0.1, t.v+(Math.random()*0.15-0.07));
+    const el  = document.getElementById(t.id);
+    const up  = Math.random() > 0.4 ? t.up : !t.up;
+    el.className = `tick-val ${up?'u':'d'}`;
+    if(t.id==='t1') el.textContent = `KES ${t.v.toFixed(2)} ${up?'↑':'↓'}`;
+    else if(t.id==='t2') el.textContent = `${t.v.toFixed(1)} ${up?'↑':'↓'}`;
+    else el.textContent = `${t.v.toFixed(1)} ${up?'↑':'↓'}`;
+  });
+}, 4000);
+</script>
+</body>
+</html>
